@@ -29,12 +29,14 @@ Banco: o jeito mais fácil é criar um Postgres grátis no https://neon.tech, co
 
 ## Colocar no ar (Render)
 
-1. Banco: cria um Postgres grátis no https://neon.tech e copia a connection string (começa com `postgresql://`)
-2. render.com → entra com o GitHub → New → **Blueprint** → escolhe o repositório. Ele lê o `render.yaml`
-3. Ele pede as variáveis: cola o DATABASE_URL do Neon, escolhe ADMIN_EMAIL e ADMIN_SENHA. O resto pode ficar vazio por enquanto
-   (sem Mercado Pago = modo teste, sem SMTP = e-mail não sai)
-4. Apply. Em uns minutos a loja aparece em `https://meridiana-xxxx.onrender.com`. O seed roda sozinho a cada deploy, não duplica nada
-5. Domínio próprio: Settings → Custom Domain, aponta o DNS e coloca `BASE_URL=https://seudominio.com.br` em Environment
+1. Abre https://render.com/deploy?repo=https://github.com/vzambelli/loja e entra com o GitHub
+2. Ele já mostra o site (meridiana) e o banco (loja-db). Preenche ADMIN_EMAIL, ADMIN_SENHA e MP_ACCESS_TOKEN.
+   O resto pode ficar vazio por enquanto (sem SMTP = e-mail não sai)
+3. Apply. Em uns minutos a loja aparece em `https://meridiana-xxxx.onrender.com`. O seed roda sozinho a cada deploy, não duplica nada
+4. Domínio próprio: Settings → Custom Domain, aponta o DNS e coloca `BASE_URL=https://seudominio.com.br` em Environment
+
+O banco grátis do Render expira em 30 dias. Antes disso: ou passa o banco pro plano pago (Basic), ou cria um Postgres grátis no
+https://neon.tech e troca o DATABASE_URL (com `DATABASE_SSL=1`).
 
 Plano grátis do Render "dorme" depois de 15 min sem visita (primeira página demora ~30s). Pra loja de verdade vale o plano pago mais barato.
 As fotos ficam salvas no banco, então não somem a cada deploy.

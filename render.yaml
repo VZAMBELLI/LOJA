@@ -1,4 +1,12 @@
 # Render > New > Blueprint > escolhe este repositorio. Ele pergunta as variaveis marcadas com sync: false
+# ou direto: https://render.com/deploy?repo=https://github.com/vzambelli/loja
+databases:
+  - name: loja-db
+    plan: free
+    region: ohio
+    databaseName: loja
+    user: loja
+
 services:
   - type: web
     name: meridiana
@@ -14,10 +22,13 @@ services:
         value: production
       - key: SESSION_SECRET
         generateValue: true
+      # banco do proprio Render, conexao interna (sem ssl)
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: loja-db
+          property: connectionString
       - key: DATABASE_SSL
-        value: "1"
+        value: "0"
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_SENHA
