@@ -114,6 +114,43 @@ r.post('/sair', (req, res) => {
 })
 
 // ---------- esqueci a senha ----------
+// primeiro acesso: quando a loja ainda nao tem admin, o codigo aparece so no log do servidor.
+// quem le o log (dona da loja) entra com a propria conta e digita o codigo
+let codigoAdmin = null
+let errosCodigo = 0
+
+async function temAdmin() {
+  return !!(await one('select 1 from clientes where is_admin limit 1'))
+}
+
+async function prepararPrimeiroAcesso() {
+  if (await temAdmin()) { codigoAdmin = null; return }
+  codigoAdmin = crypto.randomBytes(4).toString('hex').toUpperCase()
+  errosCodigo = 0
+  console.log(`primeiro acesso: entre na loja com a sua conta, abra /primeiro-acesso e use o codigo ${codigoAdmin}`)
+}
+
+r.get('/primeiro-acesso', precisaLogin, async (req, res, next) => {
+  if (!codigoAdmin || await temAdmin()) return next()
+  res.render('conta/primeiro-acesso', { titulo: 'Primeiro acesso', erro: false })
+})
+
+r.post('/primeiro-acesso', precisaLogin, async (req, res, next) => {
+  if (!codigoAdmin || await temAdmin()) return next()
+  const digitado = String(req.body.codigo || '').trim().toUpperCase()
+  const certo = digitado.length === codigoAdmin.length &&
+    crypto.timingSafeEqual(Buffer.from(digitado), Buffer.from(codigoAdmin))
+  if (!certo) {
+    // errou demais: troca o codigo (o novo sai no log)
+    if (++errosCodigo >= 5) await prepararPrimeiroAcesso()
+    return res.render('conta/primeiro-acesso', { titulo: 'Primeiro acesso', erro: true })
+  }
+  await q('update clientes set is_admin = true where id = $1', [req.session.clienteId])
+  codigoAdmin = null
+  avisar(req, 'Pronto, sua conta agora é a administração da loja.')
+  res.redirect('/admin')
+})
+
 r.get('/esqueci', (req, res) => res.render('conta/esqueci', { titulo: 'Esqueci a senha', enviado: false }))
 
 r.post('/esqueci', async (req, res) => {
@@ -188,3 +225,4 @@ r.get('/conta/favoritos', precisaLogin, async (req, res) => {
 
 module.exports = r
 module.exports.lerEndereco = lerEndereco
+module.exports.prepararPrimeiroAcesso = prepararPrimeiroAcesso

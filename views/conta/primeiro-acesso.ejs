@@ -1,0 +1,11 @@
+<%- include('../partials/topo') %>
+<div class="wrap estreito">
+  <h1 class="pag">Primeiro acesso</h1>
+  <form class="caixa" method="post">
+    <p style="margin-top:0">A loja ainda não tem administração. Digite o código que aparece nos logs do servidor para transformar a sua conta no acesso ao painel.</p>
+    <% if (erro) { %><p style="color:var(--erro)">Código errado. Confira e tente de novo.</p><% } %>
+    <div class="campo"><label for="codigo">Código</label><input id="codigo" name="codigo" required autocomplete="off" autocapitalize="characters" maxlength="8"></div>
+    <button class="btn largo" style="margin-top:20px">Liberar painel</button>
+  </form>
+</div>
+<%- include('../partials/fim') %>

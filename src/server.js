@@ -75,5 +75,6 @@ app.use((err, req, res, next) => {
 
 const porta = process.env.PORT || 3000
 criarTabelas()
+  .then(() => require('./rotas/conta').prepararPrimeiroAcesso())
   .then(() => app.listen(porta, () => console.log(`loja no ar: http://localhost:${porta}`)))
   .catch(e => { console.error('nao consegui conectar no banco', e.message); process.exit(1) })
