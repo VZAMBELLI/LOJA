@@ -1,5 +1,6 @@
 const express = require('express')
 const multer = require('multer')
+const sharp = require('sharp')
 const { q, one, tx } = require('../db')
 const mail = require('../mail')
 const { slugify } = require('../util')
@@ -10,14 +11,23 @@ r.use(precisaAdmin)
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 4 * 1024 * 1024, files: 8 },
+  // foto de celular passa facil de 10 MB; a gente reduz antes de salvar
+  limits: { fileSize: 25 * 1024 * 1024, files: 8 },
   fileFilter: (req, f, cb) => cb(null, /^image\/(jpeg|png|webp|avif)$/.test(f.mimetype)),
 })
 
 async function salvarImagens(files) {
   const ids = []
   for (const f of files || []) {
-    const row = await one('insert into imagens (mime, dados) values ($1, $2) returning id', [f.mimetype, f.buffer])
+    // 1600px de largura em webp fica ~200 KB e ainda serve pra tela retina
+    let dados = f.buffer, mime = f.mimetype
+    try {
+      dados = await sharp(f.buffer).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
+      mime = 'image/webp'
+    } catch (e) {
+      console.error('nao consegui reduzir a foto, salvando original', e.message)
+    }
+    const row = await one('insert into imagens (mime, dados) values ($1, $2) returning id', [mime, dados])
     ids.push(row.id)
   }
   return ids

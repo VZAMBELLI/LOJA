@@ -27,7 +27,7 @@
         <div class="thumbs"><% p.imagens.forEach(id => { %><label><img src="/img/<%= id %>" alt=""><span><input type="checkbox" name="remover" value="<%= id %>"> remover</span></label><% }) %></div>
       </div>
       <% } %>
-      <div class="campo"><label for="fotos">Adicionar fotos</label><input id="fotos" name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="dica">JPG, PNG ou WebP até 4 MB cada. A primeira é a capa; a segunda aparece quando passa o mouse. Proporção ideal 7:10.</span></div>
+      <div class="campo"><label for="fotos">Adicionar fotos</label><input id="fotos" name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><span class="dica">JPG, PNG ou WebP, pode ser a foto direto do celular (a loja reduz sozinha). A primeira é a capa; a segunda aparece quando passa o mouse. Proporção ideal 7:10.</span></div>
     </div>
     <button class="btn" style="margin-top:24px">Salvar produto</button>
   </form>
