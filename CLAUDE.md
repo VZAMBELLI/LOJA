@@ -32,8 +32,16 @@ Cadastro, CEP, cupom BEMVINDA (só 1ª compra), checkout, pagamento simulado, ba
 e-mails, painel admin (rastreio, produto com foto, cupom), esqueci a senha, 404, layout desktop e celular.
 Chamada real ao Mercado Pago ainda NÃO foi testada (precisa das credenciais dela).
 
+## No ar
+- Render (plano grátis): https://meridiana-7aoy.onrender.com · banco loja-db do próprio Render (grátis, expira 30 dias após 16/12/2026)
+- Criado pelo link de Blueprint (repo público), então NÃO tem auto deploy: depois de cada push, Manual Deploy > Deploy latest commit
+- ADMIN_EMAIL/ADMIN_SENHA ficaram vazios no Render; o admin foi criado pelo /primeiro-acesso (código no log)
+- MP_ACCESS_TOKEN de TESTE configurado. Compra de teste completa ainda não feita
+
 ## Pendências
-- Credenciais Mercado Pago, SMTP, deploy, domínio
+- Compra de teste com cartão de teste, depois credenciais de produção do MP
+- Banco: passar pro plano pago ou migrar pro Neon antes de expirar
+- SMTP, domínio, plano pago do Render (o grátis dorme)
 - Textos com [colchetes] nas páginas institucionais
 - Fotos reais (pelo painel /admin)
 - Frete real (Melhor Envio) e nota fiscal (Bling/Tiny) — próxima etapa
