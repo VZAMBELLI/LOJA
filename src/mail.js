@@ -63,7 +63,7 @@ module.exports = {
     `<p>Sua conta foi criada. Na primeira compra, use o cupom <b>BEMVINDA</b> e ganhe 5% de desconto.</p>${botao(URL() + '/produtos', 'Ver a loja')}`)),
 
   pagamentoAprovado: (c, pedido, itens) => enviar(c.email, `Pedido #${pedido.id} confirmado`, moldura('Pagamento aprovado',
-    `<p>Recebemos o pagamento do pedido <b>#${pedido.id}</b>. Já estamos separando suas peças.</p>
+    `<p>Recebemos o pagamento do pedido <b>#${pedido.id}</b>. Já estamos separando suas peças, e postamos em até 3 dias úteis.</p>
     ${tabelaItens(itens)}
     <p style="font-size:14px">Frete: ${brl(pedido.frete)}${Number(pedido.desconto) ? ` · Desconto: −${brl(pedido.desconto)}` : ''}<br><b>Total: ${brl(pedido.total)}</b></p>
     <p style="font-size:14px;color:#6B6966">Entrega em: ${esc(pedido.endereco.rua)}, ${esc(pedido.endereco.numero)} — ${esc(pedido.endereco.cidade)}/${esc(pedido.endereco.uf)}</p>

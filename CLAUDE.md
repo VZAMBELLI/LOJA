@@ -42,7 +42,7 @@ Chamada real ao Mercado Pago ainda NÃO foi testada (precisa das credenciais del
 - Compra de teste com cartão de teste, depois credenciais de produção do MP
 - Banco: passar pro plano pago ou migrar pro Neon antes de expirar
 - SMTP, domínio, plano pago do Render (o grátis dorme)
-- Textos com [colchetes] nas páginas institucionais
+- Textos com [colchetes] nas páginas institucionais (prazo de postagem já é 3 dias úteis; CPF/CNPJ ela deixou pro fim)
 - Fotos reais (pelo painel /admin)
 - Frete real (Melhor Envio) e nota fiscal (Bling/Tiny) — próxima etapa
 
