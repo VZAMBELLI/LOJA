@@ -1,58 +1,122 @@
 <%- include('partials/topo') %>
-
+<%
+  const temEstoque = p.tamanhos.some(t => t.e > 0)
+  const promo = p.preco_antigo && Number(p.preco_antigo) > Number(p.preco)
+%>
 <div class="wrap">
   <nav class="trilha" aria-label="Você está em">
     <a href="/">Home</a> › <% if (p.cat_slug) { %><a href="/c/<%= p.cat_slug %>"><%= p.categoria %></a> › <% } %><%= p.nome %>
   </nav>
 
   <div class="pdp">
-    <div class="galeria">
-      <% if (p.imagens.length) { p.imagens.forEach((id, i) => { %>
-        <div class="g"><img src="/img/<%= id %>" alt="<%= p.nome %> — foto <%= i + 1 %>" <%= i ? 'loading="lazy"' : '' %>></div>
-      <% }) } else { %>
-        <div class="g"><span class="sem-img">[foto do produto]</span></div>
-      <% } %>
+    <div class="galeria-wrap">
+      <div class="galeria" data-n="<%= p.imagens.length %>">
+        <% if (p.imagens.length) { p.imagens.forEach((id, i) => { %>
+          <div class="g"><img src="/img/<%= id %>" alt="<%= p.nome %> — foto <%= i + 1 %>" <%= i ? 'loading="lazy"' : 'fetchpriority="high"' %>></div>
+        <% }) } else { %>
+          <div class="g"><span class="sem-img">[foto do produto]</span></div>
+        <% } %>
+      </div>
+      <% if (p.imagens.length > 1) { %><span class="contador" aria-hidden="true"><b>1</b>/<%= p.imagens.length %></span><% } %>
     </div>
 
     <div class="info">
       <div class="cat"><%= p.categoria || '' %></div>
       <h1><%= p.nome %></h1>
       <div class="preco">
-        <% if (p.preco_antigo && Number(p.preco_antigo) > Number(p.preco)) { %><s><%= brl(p.preco_antigo) %></s><% } %><%= brl(p.preco) %>
+        <% if (promo) { %><s><%= brl(p.preco_antigo) %></s><% } %><%= brl(p.preco) %>
+        <% if (promo) { %><span class="off">-<%= Math.round(100 - p.preco / p.preco_antigo * 100) %>%</span><% } %>
       </div>
-      <div class="parc">ou <%= loja.parcelas %>x de <%= brl(p.preco / loja.parcelas) %> sem juros</div>
+      <div class="parc">ou <b><%= loja.parcelas %>x de <%= brl(p.preco / loja.parcelas) %></b> sem juros</div>
 
       <form id="form-pdp" method="post" action="/sacola/adicionar">
-        <span class="rotulo" id="rot-tam">Tamanho</span>
+        <div class="rotulo-linha">
+          <span class="rotulo" id="rot-tam">Tamanho <em class="js-tam-escolhido"></em></span>
+          <button type="button" class="link js-abre-medidas">Guia de medidas</button>
+        </div>
         <div class="chips" style="justify-content:flex-start;gap:8px" role="group" aria-labelledby="rot-tam">
           <% p.tamanhos.forEach(t => { %>
-            <button class="tam" type="button" data-v="<%= t.id %>" aria-pressed="false" <%= t.e > 0 ? '' : 'disabled' %>><%= t.t %></button>
+            <button class="tam" type="button" data-v="<%= t.id %>" data-e="<%= t.e %>" data-t="<%= t.t %>" aria-pressed="false" <%= t.e > 0 ? '' : 'disabled' %>><%= t.t %></button>
           <% }) %>
         </div>
-        <% const pouco = p.tamanhos.filter(t => t.e === 1).map(t => t.t) %>
-        <% if (pouco.length) { %><p style="font-size:13px;color:var(--rosa);margin:12px 0 0">Última peça: <%= pouco.join(', ') %></p><% } %>
+        <p class="restam" aria-live="polite"></p>
         <input type="hidden" name="variante" value="">
-        <div style="display:flex;gap:10px;margin-top:26px;align-items:center">
-          <button class="btn" type="submit" style="flex:1" disabled>Escolha o tamanho</button>
-          <button class="coracao" type="button" data-id="<%= p.id %>" aria-pressed="<%= !!p.fav %>" aria-label="<%= p.fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos' %>" style="position:static;width:48px;height:48px;border:1px solid var(--linha)">
+        <div class="comprar">
+          <button class="btn js-add" type="submit" <%= temEstoque ? '' : 'disabled' %>><%= temEstoque ? 'Adicionar à sacola' : 'Esgotado' %></button>
+          <button class="coracao" type="button" data-id="<%= p.id %>" aria-pressed="<%= !!p.fav %>" aria-label="<%= p.fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos' %>">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B1B1B" stroke-width="1.5"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
           </button>
         </div>
+        <% if (!temEstoque && loja.whatsapp) { %>
+          <a class="btn vazado largo" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/<%= loja.whatsapp %>?text=<%= encodeURIComponent('Oi! Quero ser avisada quando ' + p.nome + ' voltar.') %>">Me avise quando voltar</a>
+        <% } %>
         <noscript><p style="font-size:13px">Ative o JavaScript para escolher o tamanho.</p></noscript>
       </form>
 
-      <% if (p.descricao) { %><div class="desc"><%= p.descricao %></div><% } %>
-      <p style="font-size:14px;color:var(--cinza);margin-top:22px">
-        Envio para todo o Brasil<% if (loja.freteGratis) { %> · frete grátis acima de <%= brl(loja.freteGratis) %><% } %><br>
-        <a href="/p/trocas-e-devolucoes">Trocas e devoluções</a>
-      </p>
+      <form class="calc-frete" data-preco="<%= p.preco %>">
+        <label for="cep-frete">Calcule o frete</label>
+        <div>
+          <input id="cep-frete" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code">
+          <button type="submit" class="btn vazado">OK</button>
+        </div>
+        <p class="resp" aria-live="polite"></p>
+      </form>
+
+      <ul class="garantias">
+        <li><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg>Postagem em até 3 dias úteis<% if (loja.freteGratis) { %> · grátis acima de <%= brl(loja.freteGratis) %><% } %></li>
+        <li><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><a href="/p/trocas-e-devolucoes">Troca ou devolução em até 7 dias</a></li>
+        <li><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="10.5" width="14" height="10" rx="1"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Pagamento protegido pelo Mercado Pago</li>
+      </ul>
+
+      <% if (p.descricao) { %>
+        <details class="sanfona" open>
+          <summary>Sobre a peça</summary>
+          <div class="desc"><%= p.descricao %></div>
+        </details>
+      <% } %>
+      <details class="sanfona">
+        <summary>Medidas</summary>
+        <%- include('partials/medidas') %>
+      </details>
+      <% if (loja.whatsapp) { %>
+        <p style="font-size:14px;margin-top:22px">Dúvida sobre caimento ou tecido? <a target="_blank" rel="noopener" href="https://wa.me/<%= loja.whatsapp %>?text=<%= encodeURIComponent('Oi! Tenho uma dúvida sobre ' + p.nome) %>">Fale com a gente no WhatsApp</a></p>
+      <% } %>
     </div>
   </div>
 
   <% if (relacionados.length) { %>
-    <div class="linhas"><h2>Você também pode gostar</h2></div>
+    <div class="linhas"><h2>Combina com</h2></div>
     <div class="grade"><% relacionados.forEach(r => { %><%- include('partials/card', { p: r }) %><% }) %></div>
   <% } %>
 </div>
+
+<% if (temEstoque) { %>
+<div class="barra-fixa" hidden>
+  <div><b><%= brl(p.preco) %></b><span><%= loja.parcelas %>x de <%= brl(p.preco / loja.parcelas) %></span></div>
+  <button class="btn js-barra-add" type="button">Adicionar à sacola</button>
+</div>
+<% } %>
+
+<dialog class="modal-medidas" aria-labelledby="tit-medidas">
+  <div class="modal-cab"><b id="tit-medidas">Guia de medidas</b><button type="button" class="js-fecha-modal" aria-label="Fechar"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <%- include('partials/medidas') %>
+</dialog>
+
+<script type="application/ld+json"><%- JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.nome,
+  description: p.descricao || undefined,
+  image: p.imagens.map(id => urlBase + '/img/' + id),
+  sku: String(p.id),
+  brand: { '@type': 'Brand', name: loja.nome },
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'BRL',
+    price: Number(p.preco).toFixed(2),
+    availability: temEstoque ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    url: urlBase + '/produto/' + p.slug,
+  },
+}).replace(/</g, '\\u003c') %></script>
 
 <%- include('partials/fim') %>

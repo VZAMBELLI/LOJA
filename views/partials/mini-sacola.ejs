@@ -1,0 +1,35 @@
+<%
+  const falta = loja.freteGratis ? Math.max(loja.freteGratis - (s.subtotal - s.desconto), 0) : null
+  const pct = loja.freteGratis ? Math.min(100, Math.round((s.subtotal - s.desconto) / loja.freteGratis * 100)) : 0
+%>
+<div class="gaveta-cab">
+  <b>Sacola <span>(<%= s.qtd %>)</span></b>
+  <button type="button" class="js-fecha-gaveta" aria-label="Fechar">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+</div>
+<% if (!s.itens.length) { %>
+  <p class="gaveta-vazia">Sua sacola está vazia por enquanto.</p>
+<% } else { %>
+  <% if (falta !== null) { %>
+    <div class="frete-barra">
+      <% if (falta > 0) { %>Faltam <b><%= brl(falta) %></b> para o frete grátis<% } else { %><b>Você ganhou frete grátis</b><% } %>
+      <span><i style="width:<%= pct %>%"></i></span>
+    </div>
+  <% } %>
+  <div class="gaveta-itens">
+    <% s.itens.forEach(i => { %>
+      <a class="g-item" href="/produto/<%= i.slug %>">
+        <span class="mini"><% if (i.imagens[0]) { %><img src="/img/<%= i.imagens[0] %>" alt=""><% } %></span>
+        <span><%= i.nome %><small>Tam. <%= i.tamanho %> · <%= i.qtd %> un.</small></span>
+        <span><%= brl(i.total) %></span>
+      </a>
+    <% }) %>
+  </div>
+  <div class="gaveta-pe">
+    <div class="l"><span>Subtotal</span><b><%= brl(s.subtotal - s.desconto) %></b></div>
+    <div class="parc">ou <%= loja.parcelas %>x de <%= brl((s.subtotal - s.desconto) / loja.parcelas) %> sem juros</div>
+    <a class="btn largo" href="/checkout">Finalizar compra</a>
+    <a class="btn vazado largo" href="/sacola">Ver sacola</a>
+  </div>
+<% } %>

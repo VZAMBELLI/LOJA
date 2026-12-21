@@ -4,6 +4,9 @@ const { one, q, tx } = require('./db')
 const mail = require('./mail')
 
 const temMP = () => !!process.env.MP_ACCESS_TOKEN
+// com a public key junto, o pagamento acontece dentro da loja (Checkout Transparente / Payment Brick)
+// sem ela continua o Checkout Pro de antes, que manda pro site do MP
+const transparente = () => temMP() && !!process.env.MP_PUBLIC_KEY
 const cliente = () => new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN })
 const base = () => (process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000').replace(/\/$/, '')
 
@@ -35,6 +38,44 @@ async function criarPreferencia(pedido, comprador) {
   const pref = await new Preference(cliente()).create({ body })
   await q('update pedidos set mp_preference_id = $1 where id = $2', [pref.id, pedido.id])
   return pref.init_point
+}
+
+// Checkout Transparente: o Brick manda os dados (cartao vem tokenizado, nunca passa cru por aqui)
+// o valor SEMPRE sai do pedido no banco, nunca do navegador
+async function criarPagamento(pedido, comprador, form) {
+  const payer = form.payer || {}
+  const body = {
+    transaction_amount: Number(pedido.total),
+    description: `Pedido #${pedido.id} — ${process.env.LOJA_NOME || 'Meridiana'}`,
+    payment_method_id: form.payment_method_id,
+    external_reference: String(pedido.id),
+    statement_descriptor: (process.env.LOJA_NOME || 'MERIDIANA').slice(0, 13).toUpperCase(),
+    payer: {
+      email: payer.email || comprador.email,
+      first_name: payer.first_name || comprador.nome.split(' ')[0],
+      last_name: payer.last_name || comprador.nome.split(' ').slice(1).join(' ') || undefined,
+      identification: payer.identification?.number ? payer.identification : (comprador.cpf ? { type: 'CPF', number: String(comprador.cpf).replace(/\D/g, '') } : undefined),
+      address: payer.address,
+    },
+  }
+  if (form.token) {
+    body.token = form.token
+    body.installments = Math.min(Number(form.installments) || 1, Number(process.env.MAX_PARCELAS || 8))
+    if (form.issuer_id) body.issuer_id = form.issuer_id
+  }
+  if (form.payment_method_id === 'pix') {
+    // qr code vale 30 min
+    body.date_of_expiration = new Date(Date.now() + 30 * 60 * 1000).toISOString().replace('Z', '+00:00')
+  }
+  if (!base().includes('localhost')) body.notification_url = `${base()}/webhooks/mercadopago`
+
+  const pay = await new Payment(cliente()).create({
+    body,
+    requestOptions: { idempotencyKey: `pedido-${pedido.id}-${crypto.randomUUID()}` },
+  })
+  await q(`update pedidos set mp_payment_id = $2 where id = $1 and status = 'aguardando'`, [pedido.id, String(pay.id)])
+  if (pay.status === 'approved') await conferirPagamento(pay.id)
+  return { id: pay.id, status: pay.status, detalhe: pay.status_detail }
 }
 
 // marca como pago, baixa estoque e manda o email. idempotente
@@ -93,4 +134,4 @@ function assinaturaValida(req, dataId) {
   } catch { return false }
 }
 
-module.exports = { temMP, criarPreferencia, marcarPago, conferirPagamento, assinaturaValida }
+module.exports = { temMP, transparente, criarPagamento, criarPreferencia, marcarPago, conferirPagamento, assinaturaValida }

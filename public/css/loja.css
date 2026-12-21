@@ -242,3 +242,140 @@ h1.pag { font-weight: 400; letter-spacing: .1em; text-transform: uppercase; font
   .barra-lista h1, h1.pag { font-size: 22px }
   .cookies:not([hidden]) ~ .zap { bottom: 140px }
 }
+
+/* ---------- rodada de dezembro: gaveta, pdp, newsletter ---------- */
+body.travado { overflow: hidden }
+.gaveta-fundo { position: fixed; inset: 0; z-index: 70; background: rgba(27,27,27,.35); opacity: 0; transition: opacity .3s }
+.gaveta-fundo.on { opacity: 1 }
+.gaveta { position: fixed; top: 0; right: 0; bottom: 0; z-index: 71; width: min(420px, 92vw); background: var(--papel); transform: translateX(104%); transition: transform .32s cubic-bezier(.2,.7,.2,1); display: flex; flex-direction: column; outline: 0 }
+.gaveta.on { transform: none }
+.gaveta-cab { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--linha) }
+.gaveta-cab b { font-weight: 500; letter-spacing: .18em; text-transform: uppercase; font-size: 14px }
+.gaveta-cab b span { color: var(--cinza); letter-spacing: 0 }
+.gaveta-cab button { background: none; border: 0; width: 44px; height: 44px; margin-right: -10px; cursor: pointer }
+.gaveta-vazia { padding: 30px 22px; color: var(--cinza) }
+.gaveta-itens { flex: 1; overflow-y: auto; padding: 4px 22px }
+.g-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linha); text-decoration: none; font-size: 15px }
+.g-item small { display: block; color: var(--cinza); font-size: 13px; margin-top: 3px }
+.g-item .mini { background: var(--foto); aspect-ratio: 7 / 10; overflow: hidden }
+.g-item .mini img { width: 100%; height: 100%; object-fit: cover }
+.gaveta-pe { padding: 18px 22px 22px; border-top: 1px solid var(--linha); display: grid; gap: 8px }
+.gaveta-pe .l { display: flex; justify-content: space-between; font-size: 17px }
+.gaveta-pe .l b { font-weight: 500 }
+.gaveta-pe .parc { margin: -6px 0 6px }
+.frete-barra { padding: 14px 22px 4px; font-size: 14px }
+.frete-barra b { font-weight: 500 }
+.frete-barra span { display: block; height: 4px; background: var(--linha); margin-top: 9px; border-radius: 4px; overflow: hidden }
+.frete-barra i { display: block; height: 100%; background: var(--rosa); transition: width .6s }
+.sac .frete-barra { padding: 0 0 14px }
+@keyframes pula { 40% { transform: scale(1.35) } }
+.icone .n.pula { animation: pula .45s }
+
+/* pdp */
+.galeria-wrap { position: relative }
+.contador { display: none }
+.info .preco .off { display: inline-block; margin-left: 10px; background: var(--rosa); color: #fff; font-size: 12px; letter-spacing: .1em; padding: 3px 8px; vertical-align: middle }
+.info .parc b { font-weight: 500; color: var(--tinta) }
+.rotulo-linha { display: flex; justify-content: space-between; align-items: baseline; margin: 30px 0 10px }
+.rotulo-linha .rotulo { margin: 0 }
+.rotulo em { font-style: normal; color: var(--cinza); letter-spacing: .04em; text-transform: none }
+.restam { min-height: 22px; font-size: 13px; color: var(--rosa); margin: 10px 0 0 }
+@keyframes treme { 20%, 60% { transform: translateX(-5px) } 40%, 80% { transform: translateX(5px) } }
+.falta-tam .chips { animation: treme .35s }
+.falta-tam .tam:not([disabled]) { border-color: var(--rosa) }
+.comprar { display: flex; gap: 10px; margin-top: 14px; align-items: center }
+.comprar .btn { flex: 1; min-height: 52px; font-size: 16px; letter-spacing: .04em }
+.comprar .coracao { position: static; width: 52px; height: 52px; border: 1px solid var(--linha); flex: none }
+.calc-frete { margin-top: 26px }
+.calc-frete label { font-size: 13px; letter-spacing: .16em; text-transform: uppercase }
+.calc-frete div { display: flex; gap: 8px; margin-top: 8px; max-width: 320px }
+.calc-frete input { flex: 1; min-width: 0; border: 1px solid var(--linha); background: #fff; border-radius: 999px; padding: 10px 16px; min-height: 44px }
+.calc-frete .btn { padding: 10px 20px }
+.calc-frete .resp { font-size: 14px; margin: 8px 0 0; min-height: 20px; color: #3A3937 }
+.garantias { list-style: none; padding: 18px 0 0; margin: 22px 0 0; border-top: 1px solid var(--linha); display: grid; gap: 10px; font-size: 14px; color: #3A3937 }
+.garantias li { display: flex; gap: 12px; align-items: center }
+.garantias svg { flex: none; color: var(--cinza) }
+.sanfona { border-top: 1px solid var(--linha); margin-top: 18px }
+.sanfona + .sanfona { margin-top: 0 }
+.sanfona summary { cursor: pointer; list-style: none; padding: 16px 0; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; display: flex; justify-content: space-between }
+.sanfona summary::-webkit-details-marker { display: none }
+.sanfona summary::after { content: '+'; font-size: 18px; line-height: 1 }
+.sanfona[open] summary::after { content: '–' }
+.sanfona .desc { margin: 0 0 16px; border: 0; padding: 0 }
+.medidas td, .medidas th { padding: 10px 12px }
+.dica-medida { font-size: 13px; color: var(--cinza); margin: 12px 0 16px }
+.modal-medidas { border: 0; padding: 22px 24px 10px; width: min(560px, 94vw); background: var(--papel) }
+.modal-medidas::backdrop { background: rgba(27,27,27,.4) }
+.modal-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px }
+.modal-cab b { font-weight: 500; letter-spacing: .16em; text-transform: uppercase; font-size: 14px }
+.modal-cab button { background: none; border: 0; width: 44px; height: 44px; margin-right: -10px; cursor: pointer }
+.barra-fixa { display: none }
+
+@media (max-width: 860px) {
+  /* galeria vira carrossel de arrastar, foto ate a borda */
+  .galeria-wrap { margin: 0 -28px }
+  .galeria { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0; scrollbar-width: none }
+  .galeria::-webkit-scrollbar { display: none }
+  .galeria .g { flex: 0 0 100%; scroll-snap-align: start }
+  .contador { display: block; position: absolute; right: 16px; bottom: 14px; background: rgba(247,246,244,.9); font-size: 12px; letter-spacing: .1em; padding: 4px 10px; border-radius: 999px }
+  .contador b { font-weight: 500 }
+  .barra-fixa:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--papel); border-top: 1px solid var(--linha); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); gap: 14px; align-items: center; justify-content: space-between; animation: sobe .25s }
+  .barra-fixa div { display: flex; flex-direction: column; line-height: 1.25 }
+  .barra-fixa b { font-weight: 500 }
+  .barra-fixa span { font-size: 12px; color: var(--cinza) }
+  .barra-fixa .btn { padding: 12px 22px }
+  .barra-fixa:not([hidden]) ~ .zap { bottom: 86px }
+}
+@keyframes sobe { from { transform: translateY(100%) } }
+
+/* newsletter no rodape */
+.news { margin-top: 22px; max-width: 320px }
+.news label { display: block; color: #fff; font-size: 14px; margin-bottom: 10px }
+.news div { display: flex; border-bottom: 1px solid #5F5D5A }
+.news input { flex: 1; min-width: 0; background: none; border: 0; color: #fff; padding: 10px 0; font-size: 15px }
+.news input::placeholder { color: #8A8783 }
+.news input:focus { outline: 0 }
+.news button { background: none; border: 0; color: var(--rosa-claro); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; cursor: pointer; padding: 0 0 0 12px; min-height: 44px }
+.news-ok { color: var(--rosa-claro) }
+
+/* celular: duas pecas por linha, como toda loja de moda */
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px }
+  .galeria-wrap { margin: 0 -16px }
+  .grade { grid-template-columns: 1fr 1fr; gap: 30px 10px }
+  .card h3 { font-size: 14px; margin-top: 12px; line-height: 1.35 }
+  .card .preco { font-size: 14px; margin-top: 4px }
+  .card .parc { font-size: 12px }
+  .card .coracao { width: 34px; height: 34px; top: 8px; right: 8px }
+  .card .coracao svg { width: 16px; height: 16px }
+  .selo { left: 8px; top: 8px; font-size: 10px; padding: 3px 7px }
+  .quick { margin-top: 10px }
+  .quick .btn { padding: 8px 16px; font-size: 13px; min-height: 40px; width: 100% }
+  .tam { min-width: 40px; height: 40px; padding: 0 8px; font-size: 13px }
+  .cats { padding: 26px 0 }
+  .chips { gap: 8px }
+  .chip { padding: 8px 14px; font-size: 12px; min-height: 40px }
+  .colecoes { gap: 10px; padding-top: 28px }
+  .placa b { font-size: 14px }
+  .linhas { margin: 40px 0 24px; gap: 14px }
+  .beneficios { padding: 30px 16px; gap: 22px }
+  .info h1 { font-size: 24px }
+}
+.rodape .cols > div { min-width: 0 }
+@media (max-width: 760px) { .rodape .cols > div:first-child { grid-column: 1 / -1 } }
+.gaveta { visibility: hidden; transition: transform .32s cubic-bezier(.2,.7,.2,1), visibility 0s .32s }
+.gaveta.on { visibility: visible; transition: transform .32s cubic-bezier(.2,.7,.2,1) }
+html, body { overflow-x: clip }
+/* botao do card sempre na mesma linha, mesmo com nome de 2 linhas */
+.card { display: flex; flex-direction: column }
+.card .quick { margin-top: auto; padding-top: 16px }
+@media (max-width: 640px) {
+  .card .quick { padding-top: 10px }
+  /* categorias deslizam pro lado em vez de empilhar */
+  .cats .chips, .barra-lista + .chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none }
+  .cats .chips::-webkit-scrollbar { display: none }
+  .chip { flex: none }
+  .cats .titulo-sec { text-align: left }
+}
+.carregando-brick { color: var(--cinza); padding: 30px 0 }
+.pix-espera { font-size: 14px; color: var(--cinza); text-align: center }

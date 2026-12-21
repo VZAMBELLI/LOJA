@@ -10,8 +10,15 @@
       <a class="btn" href="/produtos">Ver produtos</a>
     </div>
   <% } else { %>
+  <% const falta = loja.freteGratis ? Math.max(loja.freteGratis - (s.subtotal - s.desconto), 0) : null %>
   <div class="sac">
     <div>
+      <% if (falta !== null) { %>
+        <div class="frete-barra" style="margin-bottom:8px">
+          <% if (falta > 0) { %>Faltam <b><%= brl(falta) %></b> para o frete grátis<% } else { %><b>Você ganhou frete grátis</b><% } %>
+          <span><i style="width:<%= Math.min(100, Math.round((s.subtotal - s.desconto) / loja.freteGratis * 100)) %>%"></i></span>
+        </div>
+      <% } %>
       <% s.itens.forEach(i => { %>
         <div class="item">
           <a class="mini" href="/produto/<%= i.slug %>"><% if (i.imagens[0]) { %><img src="/img/<%= i.imagens[0] %>" alt=""><% } %></a>

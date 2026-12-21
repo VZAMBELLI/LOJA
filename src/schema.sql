@@ -110,3 +110,9 @@ create table if not exists pedido_itens (
 
 create index if not exists idx_pedidos_cliente on pedidos(cliente_id);
 create index if not exists idx_produtos_cat on produtos(categoria_id);
+
+-- newsletter do rodape
+create table if not exists newsletter (
+  email text primary key,
+  criado_em timestamptz not null default now()
+);

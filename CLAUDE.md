@@ -38,8 +38,23 @@ Chamada real ao Mercado Pago ainda NÃO foi testada (precisa das credenciais del
 - ADMIN_EMAIL/ADMIN_SENHA ficaram vazios no Render; o admin foi criado pelo /primeiro-acesso (código no log)
 - MP_ACCESS_TOKEN de TESTE configurado. Compra de teste completa ainda não feita
 
+## Rodada de 20/12 (branch melhorias-dezembro)
+- Gaveta lateral da sacola abre depois do Quick Add / adicionar (rota GET /sacola/mini), com barra de frete grátis
+- Página do produto: galeria de arrastar no celular com contador, barra fixa "Adicionar" no celular,
+  aviso "só restam X", treme os tamanhos se clicar sem escolher, guia de medidas (modal + /p/guia-de-medidas),
+  calcular frete por CEP (/api/frete-produto, prazo estimado em sacola.prazo), garantias, "me avise quando voltar" no WhatsApp
+- Celular: 2 peças por linha, categorias deslizando pro lado, botões dos cards alinhados
+- Newsletter no rodapé (tabela newsletter, lista em /admin/clientes)
+- SEO: og tags, JSON-LD de produto, /sitemap.xml, /robots.txt, favicon
+- Checkout Transparente com Payment Brick: liga sozinho quando MP_PUBLIC_KEY + MP_ACCESS_TOKEN existem
+  (views/pagar.ejs, POST /api/pagar/:id, valor sempre do banco). Sem a public key continua Checkout Pro.
+  A chamada real ao MP e o visual do Brick NÃO foram testados aqui (rede bloqueada) — testar com cartão de teste.
+- Tabela de medidas em views/partials/medidas.ejs é genérica: CONFIRMAR com a modelagem real
+- Ainda em aberto: ela disse que a loja é "tipo um shopping". Se forem várias lojistas recebendo cada uma
+  na sua conta, precisa de Split de Pagamentos (modelo Marketplace, OAuth por vendedora). Hoje é uma conta só.
+
 ## Pendências
-- Compra de teste com cartão de teste, depois credenciais de produção do MP
+- Colocar MP_PUBLIC_KEY no Render, compra de teste com cartão de teste, depois credenciais de produção do MP
 - Banco: passar pro plano pago ou migrar pro Neon antes de expirar
 - SMTP, domínio, plano pago do Render (o grátis dorme)
 - Textos com [colchetes] nas páginas institucionais (prazo de postagem já é 3 dias úteis; CPF/CNPJ ela deixou pro fim)

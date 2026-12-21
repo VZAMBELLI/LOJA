@@ -6,6 +6,13 @@
       <div>
         <div style="font-size:22px;letter-spacing:.3em;color:#fff"><%= loja.nome.toUpperCase() %><span style="color:var(--rosa-claro)">.</span></div>
         <p style="max-width:280px;color:#A9A6A2">Moda feminina com envio para todo o Brasil. Parcele em até <%= loja.parcelas %>x sem juros.</p>
+        <form class="news" method="post" action="/newsletter">
+          <label for="news-email">Lançamentos e cupons antes de todo mundo</label>
+          <div>
+            <input id="news-email" name="email" type="email" placeholder="seu@email.com" required autocomplete="email">
+            <button type="submit">Quero</button>
+          </div>
+        </form>
       </div>
       <div>
         <h4>Loja</h4>
@@ -17,6 +24,7 @@
         <a href="/p/trocas-e-devolucoes">Trocas e devoluções</a>
         <a href="/p/politica-de-envio">Política de envio</a>
         <a href="/p/perguntas-frequentes">Perguntas frequentes</a>
+        <a href="/p/guia-de-medidas">Guia de medidas</a>
       </div>
       <div>
         <h4>Atendimento</h4>
@@ -32,6 +40,9 @@
     </div>
   </div>
 </footer>
+
+<div class="gaveta-fundo" hidden></div>
+<aside class="gaveta" aria-label="Sacola" aria-hidden="true" tabindex="-1"></aside>
 
 <div class="cookies" hidden>
   <span>Ao navegar por este site você aceita o uso de cookies para agilizar a sua experiência de compra.</span>

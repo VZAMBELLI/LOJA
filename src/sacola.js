@@ -16,6 +16,15 @@ function calcFrete(uf, subtotal) {
   return FRETE_UF[String(uf).toUpperCase()] ?? FRETE_PADRAO
 }
 
+// prazo de entrega aproximado (dias uteis, depois da postagem). chute ate ter Melhor Envio
+function prazo(uf) {
+  if (!uf) return null
+  if (uf === 'SP') return '2 a 4'
+  if (['RJ', 'MG', 'ES', 'PR', 'SC', 'RS'].includes(uf)) return '3 a 6'
+  if (['DF', 'GO', 'MS', 'MT', 'BA'].includes(uf)) return '4 a 8'
+  return '6 a 12'
+}
+
 async function validarCupom(codigo, clienteId) {
   if (!codigo) return { ok: false }
   const c = await one('select * from cupons where codigo = $1 and ativo', [codigo.trim().toUpperCase()])
@@ -67,4 +76,4 @@ async function montar(req, uf) {
   return { itens, subtotal, desconto, frete, total, qtd: itens.reduce((t, i) => t + i.qtd, 0), cupom }
 }
 
-module.exports = { montar, validarCupom, calcFrete }
+module.exports = { montar, validarCupom, calcFrete, prazo }
