@@ -3,8 +3,9 @@
   <nav class="trilha"><a href="/">Home</a> › <%= titulo %></nav>
   <h1 class="pag"><%= titulo %></h1>
   <div class="caixa" style="line-height:1.75">
-    <p style="margin-top:0">[Conte aqui a história da loja: quem está por trás, de onde vem a curadoria, o que vocês valorizam.]</p>
-    <p style="margin-bottom:0">[Uma segunda parte sobre o atendimento, cidade de origem e como as peças são escolhidas.]</p>
+    <p style="margin-top:0">A <%= loja.nome %> nasceu de um jeito simples de ver a roupa: peça boa é aquela que você pega no armário sem pensar duas vezes. Vestido que serve pro trabalho e pro jantar, alfaiataria que não aperta, tecido que aguenta o dia inteiro.</p>
+    <p>Cada peça passa pela nossa mão antes de entrar na loja. A gente olha caimento, costura e tecido, e só fica o que a gente usaria. Por isso as coleções são pequenas e renovam sempre.</p>
+    <p style="margin-bottom:0">Atendimento é de gente pra gente: ficou na dúvida de tamanho ou quer saber como a peça veste? <% if (loja.whatsapp) { %><a target="_blank" rel="noopener" href="https://wa.me/<%= loja.whatsapp %>">Chama no WhatsApp</a><% } else { %><a href="/p/contato">Fala com a gente</a><% } %> que a gente responde. Enviamos para todo o Brasil<% if (loja.cidade) { %>, direto de <%= loja.cidade %><% } %>.</p>
   </div>
 </div>
 <%- include('../partials/fim') %>

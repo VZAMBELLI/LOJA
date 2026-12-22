@@ -35,7 +35,7 @@
       </div>
     </div>
     <div class="base">
-      <span>© <%= new Date().getFullYear() %> <%= loja.nome %> · [CNPJ] · [CIDADE/UF]</span>
+      <span>© <%= new Date().getFullYear() %> <%= loja.nome %><% if (loja.cnpj) { %> · CNPJ <%= loja.cnpj %><% } %><% if (loja.cidade) { %> · <%= loja.cidade %><% } %></span>
       <span>Cartão em até <%= loja.parcelas %>x · Pix · Boleto — pagamento via Mercado Pago</span>
     </div>
   </div>

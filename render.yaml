@@ -45,6 +45,10 @@ services:
         value: "399"
       - key: MP_ACCESS_TOKEN
         sync: false
+      - key: LOJA_CNPJ
+        sync: false
+      - key: LOJA_CIDADE
+        sync: false
       - key: MP_PUBLIC_KEY
         sync: false
       - key: MP_WEBHOOK_SECRET
