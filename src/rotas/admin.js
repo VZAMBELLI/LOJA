@@ -218,7 +218,8 @@ r.post('/banners/:id/excluir', async (req, res) => {
 r.get('/clientes', async (req, res) => {
   const lista = await q(`select c.*, (select count(*) from pedidos p where p.cliente_id = c.id and p.status in ('pago','enviado')) as compras
     from clientes c order by c.id desc limit 500`)
-  res.render('admin/clientes', { titulo: 'Clientes', lista })
+  const news = await q('select email, criado_em from newsletter order by criado_em desc limit 500')
+  res.render('admin/clientes', { titulo: 'Clientes', lista, news })
 })
 
 module.exports = r

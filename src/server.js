@@ -49,10 +49,13 @@ app.use(async (req, res, next) => {
     res.locals.loja = {
       nome: process.env.LOJA_NOME || 'Meridiana',
       whatsapp: process.env.LOJA_WHATSAPP || '',
+      cnpj: process.env.LOJA_CNPJ || '',
+      cidade: process.env.LOJA_CIDADE || '',
       email: process.env.LOJA_EMAIL || '',
       parcelas: Number(process.env.MAX_PARCELAS || 8),
       freteGratis: Number(process.env.FRETE_GRATIS_ACIMA || 399),
     }
+    res.locals.urlBase = (process.env.BASE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '')
     res.locals.brl = brl
     res.locals.STATUS = STATUS
     res.locals.caminho = req.path

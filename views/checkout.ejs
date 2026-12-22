@@ -25,8 +25,8 @@
       <% if (s.desconto) { %><div class="l" style="color:var(--rosa)"><span>Cupom <%= s.cupom.codigo %></span><span>− <%= brl(s.desconto) %></span></div><% } %>
       <div class="l"><span>Frete</span><span id="frete-valor"><%= s.frete === null ? '—' : (s.frete === 0 ? 'Grátis' : brl(s.frete)) %></span></div>
       <div class="l total"><span>Total</span><span id="total-valor"><%= brl(s.total) %></span></div>
-      <button class="btn largo" style="margin-top:20px"><%= modoTeste ? 'Continuar (teste)' : 'Pagar com Mercado Pago' %></button>
-      <p style="font-size:13px;color:var(--cinza);text-align:center;margin-bottom:0">Cartão em até <%= loja.parcelas %>x, Pix ou boleto. Você vai para o ambiente seguro do Mercado Pago.</p>
+      <button class="btn largo" style="margin-top:20px"><%= modoTeste ? 'Continuar (teste)' : 'Ir para o pagamento' %></button>
+      <p style="font-size:13px;color:var(--cinza);text-align:center;margin-bottom:0">Cartão em até <%= loja.parcelas %>x, Pix ou boleto<%= locals.transparente ? ', aqui mesmo na loja' : '. Você vai para o ambiente seguro do Mercado Pago' %>.</p>
     </aside>
   </form>
 </div>

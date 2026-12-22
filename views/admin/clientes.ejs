@@ -9,5 +9,11 @@
     <% }) %>
     </tbody>
   </table></div>
+
+  <h2 class="titulo-sec" style="text-align:left;margin-top:40px">Newsletter · <%= news.length %> e-mails</h2>
+  <% if (news.length) { %>
+    <p style="font-size:14px;color:var(--cinza)">Pra copiar tudo de uma vez (cola no Mailchimp, Brevo ou no Gmail em Cco):</p>
+    <textarea readonly rows="4" style="width:100%;border:1px solid var(--linha);background:#fff;padding:12px;font-size:13px"><%= news.map(n => n.email).join(', ') %></textarea>
+  <% } else { %><p style="font-size:14px;color:var(--cinza)">Ninguém se inscreveu ainda.</p><% } %>
 </div>
 <%- include('../partials/fim') %>

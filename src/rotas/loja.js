@@ -59,7 +59,8 @@ r.get('/produto/:slug', async (req, res, next) => {
   const relacionados = p.categoria_id
     ? await listar({ where: 'p.categoria_id = $1 and p.id <> $2', params: [p.categoria_id, p.id], limite: 4, clienteId: req.session.clienteId })
     : []
-  res.render('produto', { titulo: p.nome, p, relacionados })
+  const descricao = (p.descricao || '').replace(/\s+/g, ' ').slice(0, 155) || undefined
+  res.render('produto', { titulo: p.nome, p, relacionados, descricao, ogImagem: p.imagens[0] })
 })
 
 // imagens ficam no banco (Render apaga arquivos a cada deploy)
@@ -130,6 +131,53 @@ r.post('/sacola/cupom', async (req, res) => {
   res.redirect(req.get('referer') || '/sacola')
 })
 
+// mini sacola da gaveta lateral (abre depois do quick add)
+r.get('/sacola/mini', async (req, res) => {
+  const s = await sacola.montar(req)
+  res.render('partials/mini-sacola', { s })
+})
+
+// frete na pagina do produto: so precisa da UF (a tabela e por estado)
+r.get('/api/frete-produto', async (req, res) => {
+  const uf = String(req.query.uf || '').toUpperCase().slice(0, 2)
+  const preco = Number(req.query.preco) || 0
+  const frete = sacola.calcFrete(uf, preco)
+  res.json({ frete, prazo: sacola.prazo(uf) })
+})
+
+r.post('/newsletter', async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase().slice(0, 120)
+  const quer = req.get('accept')?.includes('json')
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    if (quer) return res.status(400).json({ erro: 'Confere o e-mail?' })
+    avisar(req, 'Confere o e-mail?', 'erro')
+    return res.redirect(req.get('referer') || '/')
+  }
+  await q('insert into newsletter (email) values ($1) on conflict do nothing', [email])
+  if (quer) return res.json({ ok: true })
+  avisar(req, 'Pronto! Você vai receber as novidades primeiro.')
+  res.redirect(req.get('referer') || '/')
+})
+
+// ---------- seo ----------
+r.get('/robots.txt', (req, res) => {
+  const base = `${req.protocol}://${req.get('host')}`
+  res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /conta\nDisallow: /checkout\nSitemap: ${base}/sitemap.xml\n`)
+})
+
+r.get('/sitemap.xml', async (req, res) => {
+  const base = `${req.protocol}://${req.get('host')}`
+  const [prods, cats] = await Promise.all([
+    q('select slug, criado_em from produtos where ativo'),
+    q('select slug from categorias'),
+  ])
+  const urls = ['/', '/produtos', ...cats.map(c => '/c/' + c.slug), ...prods.map(p => '/produto/' + p.slug), ...Object.keys(PAGINAS).map(k => '/p/' + k)]
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url><loc>${base}${u}</loc></url>`).join('\n')}
+</urlset>`)
+})
+
 // ---------- institucionais ----------
 const PAGINAS = {
   'como-comprar': 'Como comprar',
@@ -139,6 +187,7 @@ const PAGINAS = {
   'quem-somos': 'Quem somos',
   'privacidade': 'Privacidade',
   'contato': 'Contato',
+  'guia-de-medidas': 'Guia de medidas',
 }
 r.get('/p/:pagina', (req, res, next) => {
   const t = PAGINAS[req.params.pagina]

@@ -1,0 +1,121 @@
+<%- include('partials/topo') %>
+
+<div class="wrap">
+  <nav class="trilha"><a href="/sacola">Sacola</a> › Entrega › Pagamento</nav>
+  <h1 class="pag">Pagamento</h1>
+
+  <div class="sac pagar">
+    <div>
+      <div id="brick-pagamento"><p class="carregando-brick">Carregando formas de pagamento…</p></div>
+      <div id="brick-status"></div>
+      <p class="pix-espera" hidden>Assim que o Pix cair, esta página muda sozinha. Pode demorar alguns segundos.</p>
+    </div>
+
+    <aside class="resumo" aria-label="Resumo do pedido">
+      <div style="font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px">Pedido #<%= p.id %></div>
+      <% itens.forEach(i => { %>
+        <div class="l" style="font-size:14px"><span><%= i.nome %> · <%= i.tamanho %> × <%= i.qtd %></span><span><%= brl(i.preco * i.qtd) %></span></div>
+      <% }) %>
+      <div class="l" style="border-top:1px solid var(--linha);margin-top:8px;padding-top:12px"><span>Subtotal</span><span><%= brl(p.subtotal) %></span></div>
+      <% if (Number(p.desconto)) { %><div class="l" style="color:var(--rosa)"><span>Cupom <%= p.cupom %></span><span>− <%= brl(p.desconto) %></span></div><% } %>
+      <div class="l"><span>Frete</span><span><%= Number(p.frete) ? brl(p.frete) : 'Grátis' %></span></div>
+      <div class="l total"><span>Total</span><span><%= brl(p.total) %></span></div>
+      <p style="font-size:13px;color:var(--cinza);margin-bottom:0">Entrega em <%= p.endereco.rua %>, <%= p.endereco.numero %> — <%= p.endereco.cidade %>/<%= p.endereco.uf %></p>
+      <ul class="garantias" style="margin-top:16px">
+        <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="5" y="10.5" width="14" height="10" rx="1"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Os dados do cartão vão direto pro Mercado Pago, criptografados</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script>
+(function () {
+  const pedido = <%- JSON.stringify(p.id) %>
+  const total = <%- JSON.stringify(Number(p.total)) %>
+  const caixa = document.getElementById('brick-pagamento')
+  if (!window.MercadoPago) {
+    caixa.innerHTML = '<p>Não conseguimos carregar o Mercado Pago. Recarregue a página ou tente de outro navegador.</p>'
+    return
+  }
+  const mp = new MercadoPago(<%- JSON.stringify(publicKey) %>, { locale: 'pt-BR' })
+  const bricks = mp.bricks()
+  const nome = <%- JSON.stringify(c.nome) %>.split(' ')
+
+  // depois de pagar, mostra a tela de status (no Pix ela mostra o QR code)
+  async function mostrarStatus(paymentId, status) {
+    caixa.hidden = true
+    if (window.brickPagamento) window.brickPagamento.unmount()
+    await bricks.create('statusScreen', 'brick-status', {
+      initialization: { paymentId },
+      customization: { visual: { hideStatusDetails: false, style: { theme: 'default' } } },
+      callbacks: { onReady: () => {}, onError: e => console.error(e) },
+    })
+    if (status === 'approved') {
+      location.href = `/checkout/retorno?external_reference=${pedido}&status=approved`
+      return
+    }
+    if (status === 'pending' || status === 'in_process') {
+      document.querySelector('.pix-espera').hidden = false
+      const t = setInterval(async () => {
+        const d = await (await fetch(`/api/pedido/${pedido}/status`)).json()
+        if (d.status === 'pago') { clearInterval(t); location.href = `/checkout/retorno?external_reference=${pedido}&status=approved` }
+      }, 5000)
+    }
+  }
+
+  bricks.create('payment', 'brick-pagamento', {
+    initialization: {
+      amount: total,
+      payer: {
+        email: <%- JSON.stringify(c.email) %>,
+        firstName: nome[0],
+        lastName: nome.slice(1).join(' '),
+        <% if (c.cpf) { %>identification: { type: 'CPF', number: <%- JSON.stringify(String(c.cpf).replace(/\D/g, '')) %> },<% } %>
+      },
+    },
+    customization: {
+      paymentMethods: {
+        creditCard: 'all',
+        debitCard: 'all',
+        bankTransfer: 'all', // pix
+        ticket: 'all', // boleto
+        maxInstallments: <%- JSON.stringify(loja.parcelas) %>,
+      },
+      visual: {
+        style: {
+          theme: 'default',
+          customVariables: {
+            baseColor: '#1B1B1B',
+            formBackgroundColor: '#F7F6F4',
+            borderRadiusLarge: '0px',
+            borderRadiusMedium: '8px',
+            borderRadiusFull: '999px',
+            fontWeightSemiBold: '500',
+          },
+        },
+      },
+    },
+    callbacks: {
+      onReady: () => { caixa.querySelector('.carregando-brick')?.remove() },
+      onSubmit: ({ formData }) => new Promise((ok, falha) => {
+        fetch(`/api/pagar/${pedido}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(formData),
+        })
+          .then(async r => {
+            const d = await r.json()
+            if (!r.ok) throw new Error(d.erro || 'erro')
+            ok()
+            mostrarStatus(d.id, d.status)
+          })
+          .catch(e => { alert(e.message === 'erro' ? 'Não deu certo. Confira os dados e tente de novo.' : e.message); falha() })
+      }),
+      onError: e => console.error('brick', e),
+    },
+  }).then(b => { window.brickPagamento = b })
+})()
+</script>
+
+<%- include('partials/fim') %>

@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= titulo ? titulo + ' · ' + loja.nome : loja.nome + ' · moda feminina' %></title>
-<meta name="description" content="<%= loja.nome %> — vestidos, conjuntos, alfaiataria e acessórios. Envio para todo o Brasil.">
+<% const desc = locals.descricao || (loja.nome + ' — vestidos, conjuntos, alfaiataria e acessórios. Parcele em até ' + loja.parcelas + 'x sem juros e receba em todo o Brasil.') %>
+<meta name="description" content="<%= desc %>">
+<meta name="theme-color" content="#EEEDEB">
+<meta property="og:site_name" content="<%= loja.nome %>">
+<meta property="og:title" content="<%= titulo || loja.nome %>">
+<meta property="og:description" content="<%= desc %>">
+<meta property="og:type" content="<%= locals.ogImagem ? 'product' : 'website' %>">
+<% if (locals.ogImagem) { %><meta property="og:image" content="<%= urlBase %>/img/<%= ogImagem %>"><% } %>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">

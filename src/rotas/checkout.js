@@ -11,7 +11,7 @@ r.get('/checkout', precisaLogin, async (req, res) => {
   const c = await one('select * from clientes where id = $1', [req.session.clienteId])
   const s = await sacola.montar(req, c.uf)
   if (!s.itens.length) return res.redirect('/sacola')
-  res.render('checkout', { titulo: 'Finalizar compra', c, s, modoTeste: !pg.temMP() })
+  res.render('checkout', { titulo: 'Finalizar compra', c, s, modoTeste: !pg.temMP(), transparente: pg.transparente() })
 })
 
 // recalcula o frete quando a pessoa muda o CEP no checkout
@@ -47,6 +47,7 @@ r.post('/checkout', precisaLogin, async (req, res) => {
   req.session.ultimoPedido = pedido.id
 
   if (!pg.temMP()) return res.redirect(`/checkout/teste/${pedido.id}`)
+  if (pg.transparente()) return res.redirect(`/checkout/pagar/${pedido.id}`)
   try {
     const url = await pg.criarPreferencia(pedido, c)
     res.redirect(url)
@@ -62,6 +63,7 @@ r.post('/checkout/pagar/:id', precisaLogin, async (req, res, next) => {
   const p = await one(`select * from pedidos where id = $1 and cliente_id = $2 and status = 'aguardando'`, [Number(req.params.id) || 0, req.session.clienteId])
   if (!p) return next()
   if (!pg.temMP()) return res.redirect(`/checkout/teste/${p.id}`)
+  if (pg.transparente()) return res.redirect(`/checkout/pagar/${p.id}`)
   const c = await one('select * from clientes where id = $1', [p.cliente_id])
   try {
     res.redirect(await pg.criarPreferencia(p, c))
@@ -70,6 +72,37 @@ r.post('/checkout/pagar/:id', precisaLogin, async (req, res, next) => {
     avisar(req, 'Não conseguimos abrir o pagamento agora. Tente de novo em instantes.', 'erro')
     res.redirect(`/conta/pedidos/${p.id}`)
   }
+})
+
+// ---------- Checkout Transparente (Payment Brick) ----------
+r.get('/checkout/pagar/:id', precisaLogin, async (req, res, next) => {
+  if (!pg.transparente()) return next()
+  const p = await one('select * from pedidos where id = $1 and cliente_id = $2', [Number(req.params.id) || 0, req.session.clienteId])
+  if (!p) return next()
+  if (p.status !== 'aguardando') return res.redirect(`/conta/pedidos/${p.id}`)
+  const c = await one('select nome, email, cpf from clientes where id = $1', [p.cliente_id])
+  const itens = await q('select nome, tamanho, qtd, preco from pedido_itens where pedido_id = $1', [p.id])
+  res.render('pagar', { titulo: 'Pagamento', p, c, itens, publicKey: process.env.MP_PUBLIC_KEY })
+})
+
+r.post('/api/pagar/:id', precisaLogin, async (req, res) => {
+  const p = await one(`select * from pedidos where id = $1 and cliente_id = $2`, [Number(req.params.id) || 0, req.session.clienteId])
+  if (!p || !pg.transparente()) return res.status(404).json({ erro: 'Pedido não encontrado.' })
+  if (p.status !== 'aguardando') return res.status(409).json({ erro: 'Esse pedido já foi pago.' })
+  const c = await one('select * from clientes where id = $1', [p.cliente_id])
+  try {
+    const r2 = await pg.criarPagamento(p, c, req.body || {})
+    res.json(r2)
+  } catch (e) {
+    console.error('pagamento transparente', e.message, e.cause || '')
+    res.status(400).json({ erro: 'O Mercado Pago recusou os dados. Confira e tente de novo.' })
+  }
+})
+
+// a tela do Pix fica perguntando se ja caiu
+r.get('/api/pedido/:id/status', precisaLogin, async (req, res) => {
+  const p = await one('select status from pedidos where id = $1 and cliente_id = $2', [Number(req.params.id) || 0, req.session.clienteId])
+  res.json({ status: p?.status || null })
 })
 
 // volta do Mercado Pago
